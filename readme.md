@@ -1,283 +1,56 @@
-# 🏥 Averon Health — Medical Billing & RCM Platform
+﻿# Averon Healthcare Solutions
 
-**Averon Healthcare Solutions** is a full-stack, production-ready web platform 
-for a medical billing startup offering end-to-end Revenue Cycle Management (RCM) 
-services to healthcare providers across the United States.
+[www.averonhcs.com](https://www.averonhcs.com) is the public website for Averon’s provider credentialing, payer enrollment, medical billing, and practice consulting services. Visitors can browse services by specialty, explore payer information, read guides, book a call, or request a free assessment.
 
-## 🌐 Live Deployed
-🔗 www.averonhcs.com
+## Run the website locally
 
----
+Use Node.js 22.14 or newer and npm. Run commands from the repository root.
 
-## ✨ What is Averon Health?
+For a quick desktop or mobile layout review, start only the website with the bundled guides. Leave `AVERON_CMS_URL` unset for this mode. Assessment delivery requires the contact API.
 
-Averon Health is a modern contact management system designed specifically for healthcare providers. It bridges your patient-facing website with organized data collection, turning inquiries into actionable leads automatically.
-
-**Perfect for:**
-- 🏨 Medical practices & clinics
-- 💊 Wellness & diagnostic centers  
-- 🔬 Healthcare providers
-- 📱 Telemedicine platforms
-
----
-
-## 🎯 Key Features
-
-| Feature | Benefit |
-|---------|---------|
-| 🎨 **Beautiful Forms** | Responsive, modern contact forms |
-| 📊 **Auto-Organized** | Data flows directly to Google Sheets |
-| ⚡ **Zero Database** | Simple, no backend infrastructure needed |
-| 🔗 **Easy Integration** | Drop-in HTML forms for any website |
-| 🚀 **Production Ready** | Deploy in minutes |
-| 🔐 **Secure** | Google-backed authentication |
-
----
-
-## 📁 Project Structure
-
-```
-averon-health/
-├── 🎨 frontend/
-│   ├── averon-main.html    # Landing page & main form
-│   ├── main.js             # Form logic & interactions
-│   └── styles.css          # Beautiful, responsive styling
-│
-├── ⚙️ backend/
-│   ├── server.js           # Express.js application
-│   ├── contact-form.html   # Embeddable form snippet
-│   ├── package.json        # Dependencies
-│   ├── .env               # Configuration (git-ignored)
-│   ├── credentials.json   # Google Service Account (git-ignored)
-│   └── .gitignore
-│
-└── readme.md              # This file
+```sh
+npm ci --prefix frontend
+npm --prefix frontend run dev
 ```
 
----
-
-## 🚀 Quick Start
-
-### Step 1 – Install Backend Dependencies
-
-```bash
-cd backend
-npm install
-```
-
-### Step 2 – Set Up Google Sheets Integration
-
-1. Go to [Google Cloud Console](https://console.cloud.google.com)
-2. Create a new project (`averon-health`)
-3. Enable **Google Sheets API** 
-   - *APIs & Services → Library → Search "Google Sheets API" → Enable*
-4. Create a **Service Account**
-   - *APIs & Services → Credentials → Create Credentials → Service Account*
-5. Generate a **JSON Key**
-   - *Click on service account → Keys → Add Key → Create new key (JSON)*
-6. Download and save as `backend/credentials.json`
-
-### Step 3 – Create Google Sheet
-
-1. Visit [Google Sheets](https://sheets.google.com)
-2. Create a new spreadsheet
-3. Name the first sheet tab **"Contacts"**
-4. Share the sheet with your service account email (Editor access)
-5. Copy your **Spreadsheet ID** from the URL
-   ```
-   https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/edit
-   ```
-
-### Step 4 – Configure Environment
-
-Create `backend/.env`:
-
-```env
-PORT=3000
-SPREADSHEET_ID=your_spreadsheet_id_here
-SHEET_NAME=Contacts
-NODE_ENV=development
-```
-
-### Step 5 – Start the Server
-
-```bash
-cd backend
-npm start
-
-# For development with auto-reload:
-npm run dev
-```
-
-✅ Server running at **http://localhost:3000**
-
-### Step 6 – Open Frontend
-
-Open `frontend/averon-main.html` in your browser or serve it:
-
-```bash
-# Quick serve (requires Python or Node)
-npx http-server frontend --port 8000
-```
-
-Visit **http://localhost:8000**
-
----
-
-## 📡 How It Works
-
-```
-1. User fills out contact form
-   ↓
-2. Frontend sends data to backend
-   ↓
-3. Backend validates input
-   ↓
-4. Data sent to Google Sheets API
-   ↓
-5. Entry added to spreadsheet
-   ↓
-6. You see it in real-time!
-```
-
----
-
-## 📋 Contact Form Fields
-
-Your form captures:
-
-| Field | Type | Purpose |
-|-------|------|---------|
-| **First Name** | Text | Patient's first name |
-| **Last Name** | Text | Patient's last name |
-| **Email** | Email | Contact email |
-| **Phone** | Tel | Contact number |
-| **Practice** | Text | Medical practice/facility |
-| **Specialty** | Select | Medical specialty |
-| **Message** | Textarea | Additional inquiry details |
-
----
-
-
-## 🔒 Security Checklist
-
-✅ `.env` and `credentials.json` are git-ignored  
-✅ Never commit sensitive files to repository  
-✅ Service account email is never exposed  
-✅ Input validation on backend  
-✅ CORS secured  
-
-⚠️ **Before going live:**
-- [ ] Enable HTTPS
-- [ ] Add rate limiting
-- [ ] Implement request validation
-- [ ] Set up error logging
-- [ ] Review CORS settings
-
----
-
-## 📊 Google Sheet Structure
-
-Your submissions auto-populate with these columns:
-
-| Timestamp | First Name | Last Name | Email | Phone | Practice | Specialty | Message |
-|-----------|-----------|----------|-------|-------|----------|-----------|---------|
-| 3/9/2026 10:45 | John | Doe | john@email.com | 555-0147 | Wellness Inc | Cardiology | Consultation request |
-
----
-
-## 🚀 Deploy to Production
-
-### Heroku (Recommended)
-
-```bash
-cd backend
-
-# Login & create app
-heroku login
-heroku create your-app-name
-
-# Add environment variables
-heroku config:set SPREADSHEET_ID=your_id
-heroku config:set SHEET_NAME=Contacts
-
-# Upload credentials
-# (In Heroku dashboard, add GOOGLE_CREDENTIALS as JSON string)
-
-# Deploy
-git push heroku main
-```
-
-### Vercel / Netlify
-
-Frontend & backend can be deployed separately. See deployment docs for details.
-
----
-
-## 🧪 Testing
-
-```bash
-cd backend
-
-# Test the API
-curl -X POST http://localhost:3000/api/contact \
-  -H "Content-Type: application/json" \
-  -d '{
-    "firstName": "Test",
-    "email": "test@example.com",
-    "message": "Hello"
-  }'
-```
-
----
-
-## 📚 File Guide
-
-### Frontend (`frontend/`)
-- **averon-main.html** – Main landing page with form
-- **main.js** – Form submission & validation logic
-- **styles.css** – Response design system
-
-### Backend (`backend/`)
-- **server.js** – Express API server
-- **contact-form.html** – Embeddable form component
-- **package.json** – Node dependencies
-
----
-
-## 🐛 Troubleshooting
-
-**Form submissions not appearing in sheet?**
-- Verify `SPREADSHEET_ID` is correct
-- Confirm service account email has Editor access to sheet
-- Check browser console for errors
-
-**Server won't start?**
-- Ensure Node.js is installed: `node --version`
-- Verify `credentials.json` exists in `backend/`
-- Check port 3000 isn't already in use
-
-**CORS errors?**
-- Ensure frontend & backend URLs are compatible
-- Check `backend/server.js` CORS settings
-
----
-
-## 📞 Support
-
-Need help? Check:
-- Frontend JavaScript console for errors (F12)
-- Backend terminal for server logs
-- Google Cloud Console for API issues
-
----
-
-## 📄 License
-
-MIT License – Open source & free to use
-
----
-
-**Built to make healthcare connections simple, secure & scalable**
-
-✨ *Transform patient inquiries into organized action in seconds.*
+Open [localhost:3001](http://localhost:3001).
+
+## Run all three services
+
+| Directory | Service | Local address |
+| --- | --- | --- |
+| [frontend](frontend/) | Next.js App Router website and assessment form | [Website](http://localhost:3001) |
+| [backend](backend/) | Express API that validates submissions and writes to Google Sheets | `http://127.0.0.1:3000/api/contact` |
+| [cms](cms/) | Payload CMS with SQLite for blog posts | [Admin](http://127.0.0.1:3002/admin) |
+
+1. Run `npm ci` to install the root tools, then `npm run setup` to install dependencies for all three services.
+2. In each service directory, copy `.env.example` to `.env` if the destination does not already exist. Keep credentials out of Git.
+3. Set `PAYLOAD_SECRET` in `cms/.env`. Generate a unique value with `node -p "require('crypto').randomBytes(40).toString('hex')"`. The default `DATABASE_URL=file:./averon.db` uses local SQLite.
+4. Run `npm run dev`. Open the [CMS admin](http://127.0.0.1:3002/admin) privately and create the first administrator.
+5. Publish posts through **Posts** or follow the [CMS setup guide](cms/README.md) to seed the three starter guides. Set `AVERON_CMS_URL=http://127.0.0.1:3002` in `frontend/.env` to use the CMS. Restart the website after changing environment variables.
+
+## Connect assessment delivery
+
+The website sends requests to its own `POST /api/contact` route. Next.js forwards them to the Express endpoint in `AVERON_CONTACT_URL`. The form shows success after the backend confirms the spreadsheet write.
+
+- In `backend/.env`, set `PORT=3000`, `FRONTEND_URL`, and the comma-separated `ALLOWED_ORIGINS` for your website.
+- Set `SPREADSHEET_ID` and `SHEET_NAME` (default `Contacts`). Share the spreadsheet with the Google service account as an editor.
+- Set `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY` only in the backend. Use a double-quoted key with escaped newlines (`\n`).
+- Run `node backend/verify-sheets-connection.js` to check spreadsheet and tab access without reading or writing contact records. Confirm write access separately with a test submission using fictional business details.
+
+## Test and build
+
+| Root command | What it checks or runs |
+| --- | --- |
+| `npm test` | Exercises the form proxy and API with simulated Google Sheets responses. |
+| `npm run test:site` | Uses installed Chrome and a running local website on port 3001. Checks links, images, redirects, assessment UI, and horizontal overflow at 320, 390, 768, and 1440 pixels. Form delivery is mocked. |
+| `npm run build` | Builds the website and CMS for production. |
+| `npm start` | Starts all three services after a successful build. Stop development servers first to free their ports. |
+
+## Production checklist
+
+- Set `SITE_URL` to the canonical website origin before building. Set `SITE_INDEXABLE=true` for public launch. The default blocks crawlers.
+- Point `AVERON_CONTACT_URL` at the full backend endpoint and `AVERON_CMS_URL` at the CMS origin if using live posts. Both must be reachable from the website server.
+- Update backend origins for the deployed domain. Verify an assessment reaches the intended spreadsheet.
+- Keep the CMS database on persistent storage, back it up, and plan schema migrations. The CMS start script binds to loopback on port 3002. Configure hosting or a reverse proxy accordingly.
+- Check the navigation, booking link, and assessment form on desktop and mobile against the deployed site.
