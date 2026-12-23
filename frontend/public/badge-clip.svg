@@ -1,0 +1,20 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="72" height="116" viewBox="0 0 72 116">
+<defs>
+<linearGradient id="steel">
+<stop stop-color="#28303f"/><stop offset=".08" stop-color="#f8ffff"/><stop offset=".18" stop-color="#939dae"/><stop offset=".3" stop-color="#53586a"/><stop offset=".45" stop-color="#fff"/><stop offset=".62" stop-color="#ced2d7"/><stop offset=".8" stop-color="#464857"/><stop offset=".9" stop-color="#fcffff"/><stop offset="1" stop-color="#656778"/>
+</linearGradient>
+<linearGradient id="ring" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".28" stop-color="#525661"/><stop offset=".49" stop-color="#fdfefe"/><stop offset=".6" stop-color="#868694"/><stop offset=".76" stop-color="#252534"/><stop offset=".96" stop-color="#eff4ff"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="6" y="6" width="60" height="30" rx="15" fill="none" stroke="#3a414f" stroke-width="5"/>
+<rect x="6" y="6" width="60" height="30" rx="15" fill="none" stroke="url(#ring)" stroke-width="4"/>
+<g fill="url(#steel)" stroke="#4f5361" stroke-width=".65">
+<rect x="31" y="27" width="10" height="23" rx="3"/>
+<rect x="25" y="33" width="22" height="10" rx="3"/>
+<rect x="28" y="44" width="16" height="4" rx="2"/>
+<path d="M31 48H41L48 73Q59 106 36 106L34 102Q50 102 42 78Q36 65 29 76L23 91L20 89L25 72Z"/>
+<path d="M29 51L36 70L25 77L20 91L17 88L22 69L16 68Q11 62 18 60H25Z"/>
+</g>
+<circle cx="29" cy="66" r="3" stroke="#fff" fill="#343746"/>
+<path d="M42 53Q62 104 36 105" stroke="white" opacity=".8" fill="none"/>
+</g></svg>

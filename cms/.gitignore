@@ -1,0 +1,8 @@
+.next/
+.env*
+!.env.example
+*.db*
+*.sqlite*
+*.tsbuildinfo
+next-env.d.ts
+payload-types.ts

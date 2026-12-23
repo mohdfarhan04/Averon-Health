@@ -1,10 +1,9 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const compression = require('compression');
-const { google } = require('googleapis');
-const path = require('path');
-const fs = require('fs');
+const storage = require('./sheets');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -48,8 +47,8 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '16kb' }));
+app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 
 // Security headers
 app.use((req, res, next) => {
@@ -97,30 +96,19 @@ setInterval(() => {
       requestCounts.set(ip, validTimestamps);
     }
   }
-}, 300000);
+}, 300000).unref();
 
-// Serve static assets
-const frontendPath = path.join(__dirname, '..', 'frontend');
-app.use('/reference', express.static(path.join(__dirname, '..', 'reference')));
-app.use('/frontend', express.static(frontendPath));
-app.use('/assets', express.static(path.join(frontendPath, 'assets')));
-// Relative frontend asset links also work when the page is served at '/'.
-app.get(['/styles.css', '/main.js', '/sitemap.xml','/robots.txt'], (req, res) => {
-    res.sendFile(path.join(frontendPath, path.basename(req.path)));
+// The public site is served by Next.js. Never expose its source as static files.
+const frontend = new URL(process.env.FRONTEND_URL || 'http://localhost:3001');
+app.get(['/', '/index.html', '/averon-main.html', '/frontend', '/frontend/averon-main.html',
+  '/robots.txt', '/sitemap.xml', '/about', '/services', '/contact', '/specialities',
+  '/specialties', '/payers', '/resources', '/blog', '/blog/:slug'], (req, res) => {
+  if (req.get('host') === frontend.host) return res.sendStatus(503);
+  const target = new URL(req.originalUrl, frontend);
+  if (target.origin !== frontend.origin) return res.sendStatus(400);
+  if (target.pathname.endsWith('.html') || target.pathname.startsWith('/frontend')) target.pathname = '/';
+  res.redirect(302, target.href);
 });
-
-// Google Sheets auth
-async function getAuthClient() {
-  const credPath = path.join(__dirname, 'credentials.json');
-  if (!fs.existsSync(credPath)) {
-    throw new Error('credentials.json not found. See README for setup instructions.');
-  }
-  const auth = new google.auth.GoogleAuth({
-    keyFile: credPath,
-    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-  });
-  return auth.getClient();
-}
 
 // Input validation helpers
 function validateEmail(email) {
@@ -141,21 +129,8 @@ function sanitizeInput(input) {
 
 // Health check — visit /api/health to confirm the backend is running
 app.get('/api/health', (req, res) => {
-  const hasCredentials = fs.existsSync(path.join(__dirname, 'credentials.json'));
-  const hasSpreadsheetId = !!process.env.SPREADSHEET_ID;
-  const isHealthy = hasCredentials && hasSpreadsheetId;
-
-  res.status(isHealthy ? 200 : 503).json({
-    status: isHealthy ? 'ok' : 'degraded',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    credentialsFile: hasCredentials ? 'found' : 'MISSING — Google Sheets will fail',
-    spreadsheetId: hasSpreadsheetId ? 'set' : 'MISSING — set SPREADSHEET_ID in .env',
-    sheetName: process.env.SHEET_NAME || 'Contacts',
-    port: process.env.PORT || 3000,
-    nodeVersion: process.version,
-    environment: process.env.NODE_ENV || 'development',
-  });
+  const healthy = storage.configured();
+  res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'degraded' });
 });
 
 // POST /api/contact
@@ -166,17 +141,18 @@ app.post('/api/contact', rateLimitMiddleware, async (req, res) => {
     const { firstName, lastName, email, phone, practice, specialty, size, service, message } = req.body;
 
     // Validate required fields
-    if (!firstName || !email) {
+    if (![firstName, email, practice, service].every(value => typeof value === 'string' && value.trim()) ||
+        Object.values(req.body).some(value => typeof value !== 'string' || value.length > 500)) {
       console.warn(`[${new Date().toISOString()}] Validation failed: Missing required fields`);
       return res.status(400).json({
         success: false,
-        message: 'First name and email are required.',
+        message: 'First name, email, practice and service are required.',
       });
     }
 
     // Validate email format
     if (!validateEmail(email)) {
-      console.warn(`[${new Date().toISOString()}] Validation failed: Invalid email format - ${email}`);
+      console.warn(`[${new Date().toISOString()}] Validation failed: Invalid email format`);
       return res.status(400).json({
         success: false,
         message: 'Please provide a valid email address.',
@@ -205,11 +181,7 @@ app.post('/api/contact', rateLimitMiddleware, async (req, res) => {
       message: sanitizeInput(message),
     };
 
-    console.log(`[${new Date().toISOString()}] Processing contact submission from ${sanitizedData.email}`);
-
-    const auth = await getAuthClient();
-    const sheets = google.sheets({ version: 'v4', auth });
-
+    const sheets = storage.sheets();
     const spreadsheetId = process.env.SPREADSHEET_ID;
     const sheetName = process.env.SHEET_NAME || 'Contacts';
 
@@ -221,9 +193,9 @@ app.post('/api/contact', rateLimitMiddleware, async (req, res) => {
     const headerCheck = await sheets.spreadsheets.values.get({
       spreadsheetId,
       range: `${sheetName}!A1:K1`,
-    }).catch(() => null);
+    });
 
-    if (!headerCheck || !headerCheck.data.values || headerCheck.data.values.length === 0) {
+    if (!headerCheck.data.values?.length) {
       console.log(`[${new Date().toISOString()}] Creating header row in sheet: ${sheetName}`);
       await sheets.spreadsheets.values.update({
         spreadsheetId,
@@ -260,7 +232,7 @@ app.post('/api/contact', rateLimitMiddleware, async (req, res) => {
     });
 
     const duration = Date.now() - startTime;
-    console.log(`[${new Date().toISOString()}] ✓ Contact submission saved successfully (${duration}ms) - ${sanitizedData.email}`);
+    console.log(`[${new Date().toISOString()}] ✓ Contact submission saved successfully (${duration}ms)`);
 
     res.json({
       success: true,
@@ -268,28 +240,9 @@ app.post('/api/contact', rateLimitMiddleware, async (req, res) => {
     });
   } catch (err) {
     const duration = Date.now() - startTime;
-    console.error(`[${new Date().toISOString()}] ✗ Error saving contact (${duration}ms):`, err.message);
-    console.error('Stack trace:', err.stack);
-
-    // Provide more specific error messages based on error type
-    let errorMessage = 'Something went wrong. Please try again later.';
-
-    if (err.message.includes('credentials.json') || err.message.includes('SPREADSHEET_ID')) {
-      errorMessage = 'Server configuration error. Please contact support.';
-    } else if (err.code === 'ENOTFOUND' || err.code === 'ETIMEDOUT') {
-      errorMessage = 'Network error. Please check your connection and try again.';
-    }
-
-    res.status(500).json({
-      success: false,
-      message: errorMessage,
-    });
+    console.error('Contact write failed', err.code || 'unknown', duration);
+    res.status(502).json({ success: false, message: 'Unable to save request.' });
   }
-});
-
-// Serve frontend
-app.get('/', (req, res) => {
-  res.sendFile(path.join(frontendPath, 'averon-main.html'));
 });
 
 // 404 handler
@@ -303,25 +256,15 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error(`[${new Date().toISOString()}] Unhandled error:`, err);
-  res.status(500).json({
+  const status = [400, 413].includes(err.status) ? err.status : 500;
+  res.status(status).json({
     success: false,
     message: 'Internal server error'
   });
 });
 
-app.listen(PORT, () => {
-  console.log('');
-  console.log('='.repeat(60));
-  console.log('✅ Averon Health Backend Server');
-  console.log('='.repeat(60));
-  console.log(`🌐 Server:        http://localhost:${PORT}`);
-  console.log(`🏥 Health Check:  http://localhost:${PORT}/api/health`);
-  console.log(`📝 API Endpoint:  http://localhost:${PORT}/api/contact`);
-  console.log(`📊 Spreadsheet:   ${process.env.SPREADSHEET_ID ? 'Configured ✓' : 'MISSING ✗'}`);
-  console.log(`🔑 Credentials:   ${fs.existsSync(path.join(__dirname, 'credentials.json')) ? 'Found ✓' : 'MISSING ✗'}`);
-  console.log(`🌍 Environment:   ${process.env.NODE_ENV || 'development'}`);
-  console.log(`⏱  Started:       ${new Date().toISOString()}`);
-  console.log('='.repeat(60));
-  console.log('');
-});
+if (require.main === module) {
+  app.listen(PORT, () => console.log('Averon contact service listening on port ' + PORT));
+}
+
+module.exports = app;

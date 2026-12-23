@@ -1,207 +1,44 @@
-#!/usr/bin/env node
+﻿const test = require('node:test');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
 
-/**
- * Simple API test script for Averon Health backend
- * Usage: node test-api.js
- */
-
-const http = require('http');
-
-const PORT = process.env.PORT || 3000;
-const HOST = 'localhost';
-
-console.log('\n📋 Testing Averon Health Backend API\n');
-console.log('='.repeat(60));
-
-// Test 1: Health Check
-function testHealthCheck() {
-  return new Promise((resolve, reject) => {
-    console.log('\n1️⃣  Testing Health Check Endpoint...');
-
-    const options = {
-      hostname: HOST,
-      port: PORT,
-      path: '/api/health',
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    };
-
-    const req = http.request(options, (res) => {
-      let data = '';
-
-      res.on('data', (chunk) => {
-        data += chunk;
-      });
-
-      res.on('end', () => {
-        try {
-          const response = JSON.parse(data);
-          if (res.statusCode === 200 && response.status === 'ok') {
-            console.log('   ✓ Health check passed');
-            console.log(`   Status: ${response.status}`);
-            console.log(`   Credentials: ${response.credentialsFile}`);
-            console.log(`   Spreadsheet: ${response.spreadsheetId}`);
-            resolve(true);
-          } else {
-            console.log(`   ✗ Health check failed (Status: ${res.statusCode})`);
-            console.log(`   Response:`, response);
-            resolve(false);
-          }
-        } catch (err) {
-          console.log('   ✗ Failed to parse response:', err.message);
-          reject(err);
-        }
-      });
-    });
-
-    req.on('error', (err) => {
-      console.log('   ✗ Request failed:', err.message);
-      console.log('   💡 Make sure the backend server is running on port', PORT);
-      reject(err);
-    });
-
-    req.end();
-  });
-}
-
-// Shared validation request used by required-field and email checks.
-function testValidation(payloadData, heading, label) {
-  return new Promise((resolve, reject) => {
-    console.log(heading);
-
-    const payload = JSON.stringify(payloadData);
-
-    const options = {
-      hostname: HOST,
-      port: PORT,
-      path: '/api/contact',
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(payload),
-      },
-    };
-
-    const req = http.request(options, (res) => {
-      let data = '';
-
-      res.on('data', (chunk) => {
-        data += chunk;
-      });
-
-      res.on('end', () => {
-        try {
-          const response = JSON.parse(data);
-          if (res.statusCode === 400 && !response.success) {
-            console.log(`   ✓ ${label} working correctly`);
-            console.log(`   Message: ${response.message}`);
-            resolve(true);
-          } else {
-            console.log(`   ✗ ${label} test unexpected result`);
-            console.log(`   Status: ${res.statusCode}`, response);
-            resolve(false);
-          }
-        } catch (err) {
-          console.log('   ✗ Failed to parse response:', err.message);
-          reject(err);
-        }
-      });
-    });
-
-    req.on('error', (err) => {
-      console.log('   ✗ Request failed:', err.message);
-      reject(err);
-    });
-
-    req.write(payload);
-    req.end();
-  });
-}
-
-function testFormValidation() {
-  return testValidation({lastName: 'Doe', phone: '555-1234'}, '\n2️⃣  Testing Form Validation...', 'Validation');
-}
-
-function testEmailValidation() {
-  return testValidation({firstName: 'John', email: 'invalid-email'}, '\n3️⃣  Testing Email Validation...', 'Email validation');
-}
-
-// Test 4: Rate Limiting
-function testRateLimiting() {
-  return new Promise((resolve, reject) => {
-    console.log('\n4️⃣  Testing Rate Limiting (sending 12 requests)...');
-
-    const payload = JSON.stringify({
-      firstName: 'Test',
-      email: 'test@example.com',
-    });
-
-    let blockedCount = 0;
-
-    function sendRequest() {
-      return new Promise((res) => {
-        const options = {
-          hostname: HOST,
-          port: PORT,
-          path: '/api/contact',
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Content-Length': Buffer.byteLength(payload),
-          },
-        };
-
-        const req = http.request(options, (response) => {
-          response.resume();
-          response.on('end', () => {
-            if (response.statusCode === 429) {
-              blockedCount++;
-            }
-            res();
-          });
-        });
-
-        req.on('error', () => res());
-        req.write(payload);
-        req.end();
-      });
-    }
-
-    // Send 12 rapid requests
-    Promise.all(Array.from({length:12}, sendRequest))
-      .then(() => {
-        if (blockedCount > 0) {
-          console.log(`   ✓ Rate limiting working (${blockedCount}/12 requests blocked)`);
-          resolve(true);
-        } else {
-          console.log('   ⚠ Rate limiting may not be working (no requests blocked)');
-          console.log('   💡 This might be expected if Google Sheets API is slow');
-          resolve(true);
-        }
-      })
-      .catch(reject);
-  });
-}
-
-// Run all tests
-async function runTests() {
-  try {
-    await testHealthCheck();
-    await testFormValidation();
-    await testEmailValidation();
-    await testRateLimiting();
-
-    console.log('\n' + '='.repeat(60));
-    console.log('✅ All tests completed!');
-    console.log('='.repeat(60) + '\n');
-  } catch (err) {
-    console.log('\n' + '='.repeat(60));
-    console.log('❌ Test suite failed');
-    console.log('='.repeat(60) + '\n');
-    process.exit(1);
-  }
-}
-
-runTests();
+test('Assessment proxy, contact service and simulated Sheets delivery', async t => {
+  process.env.SPREADSHEET_ID = 'test';
+  process.env.FRONTEND_URL = 'http://localhost:3001';
+  const storage = require('./sheets');
+  const writes = [];
+  let failRead = false;
+  const values = {
+    async get() {
+      if (failRead) throw Error('Unavailable');
+      return { data: { values: [['Timestamp']] } };
+    },
+    async append(options) { writes.push(options); },
+    async update() { throw Error('Unexpected header write'); },
+  };
+  t.mock.method(storage, 'sheets', () => ({ spreadsheets: { values } }));
+  const app = require('./server');
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await once(server, 'listening');
+  const base = 'http://127.0.0.1:' + server.address().port;
+  process.env.AVERON_CONTACT_URL = base + '/api/contact';
+  const { POST } = await import(pathToFileURL(path.resolve(__dirname, '../frontend/app/api/contact/route.js')));
+  const submit = body => POST(new Request('http://localhost:3001/api/contact', { method: 'POST', body: JSON.stringify(body) }));
+  const contact = { firstName: ' Alex ', email: 'alex@example.org', practice: 'Test', service: 'Practice Consulting' };
+  assert.equal((await submit({})).status, 400);
+  assert.equal((await submit({ ...contact, phone: '123' })).status, 400);
+  const response = await submit(contact);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { success: true });
+  assert.equal(writes[0].valueInputOption, 'RAW');
+  assert.deepEqual(writes[0].requestBody.values[0].slice(1), ['Alex', '', contact.email, '', 'Test', '', '', contact.service, '', 'website']);
+  failRead = true;
+  assert.equal((await submit(contact)).status, 502);
+  assert.equal(writes.length, 1);
+  const redirect = await fetch(base + '/frontend/averon-main.html?ref=test', { redirect: 'manual' });
+  assert.equal(redirect.headers.get('location'), 'http://localhost:3001/?ref=test');
+  assert.equal((await fetch(base + '/frontend/package.json')).status, 404);
+});

@@ -4,12 +4,31 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Environment variables
-.env
-.env.local
-.env.development
-.env.test
-.env.production
+# Local configuration and data
+.env*
+!.env.example
+.next/
+.next-*/
+*.db*
+*.sqlite*
+*.tsbuildinfo
+*.pem
+*.key
+*.p12
+*service-account*.json
+.vercel/
+coverage/
+playwright-report/
+test-results/
+
+# Local development tools, wireframes and working references
+/.agents/
+/.codex/
+/.impeccable/
+/.local-archive/
+/About-Averon-*.png
+/reference/
+**/AGENTS.md
 
 # Sensitive credentials
 credentials.json
@@ -34,8 +53,6 @@ logs/
 # Build outputs
 dist/
 build/
-*.min.js
-*.min.css
 
 # Temporary files
 *.tmp

@@ -1,0 +1,21 @@
+{
+  "name": "averon-health",
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend && npm ci --prefix cms",
+    "dev": "concurrently -k -n api,cms,web \"npm --prefix backend start\" \"npm --prefix cms run dev\" \"npm --prefix frontend run dev\"",
+    "build": "npm --prefix frontend run build && npm --prefix cms run build",
+    "start": "concurrently -k -n api,cms,web \"npm --prefix backend start\" \"npm --prefix cms start\" \"npm --prefix frontend start\"",
+    "test": "npm --prefix backend test",
+    "test:site": "node scripts/check-site.cjs"
+  },
+  "dependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}
