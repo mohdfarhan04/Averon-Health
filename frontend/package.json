@@ -9,6 +9,8 @@
     "start": "next start --port 3001"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "next": "^16.0.10",
     "react": "^19.2.3",
     "react-dom": "^19.2.3"

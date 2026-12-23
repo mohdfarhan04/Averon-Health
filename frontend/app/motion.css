@@ -42,11 +42,6 @@ html[data-motion='active'] .motion-reveal {
   transition: opacity .85s var(--motion-ease) var(--reveal-delay, 0ms), translate .85s var(--motion-ease) var(--reveal-delay, 0ms);
 }
 html[data-motion='active'] .motion-reveal.motion-visible { opacity: 1; translate: 0 0; }
-html[data-motion='active'] .hero-grid > :first-child > * { animation: enter-up .9s var(--motion-ease) both; }
-html[data-motion='active'] .hero h1 { animation-delay: .07s; }
-html[data-motion='active'] .hero .lead { animation-delay: .14s; }
-html[data-motion='active'] .hero .cta-row { animation-delay: .21s; }
-html[data-motion='active'] .hero .hero-meta { animation-delay: .28s; }
 .btn { transition: transform .3s var(--motion-ease), box-shadow .3s ease, background .2s, border-color .2s, color .2s; }
 .pcard { transition: transform .5s var(--motion-ease), border-color .3s, box-shadow .4s; }
 .aud, .quote-card { transition: translate .4s var(--motion-ease), box-shadow .4s; }
@@ -108,7 +103,6 @@ html[data-motion='active'] .workflow-visual.motion-in-view .fan-camera { animati
 html[data-page-hidden='true'] *, html[data-motion='paused'] * { animation-play-state: paused !important; }
 html[data-motion='paused'] .fan-leaf, html[data-motion='paused'] .card-fan, html[data-motion='paused'] .workflow-step, html[data-motion='paused'] .workflow-phase-indicator span { transition: none; }
 
-@keyframes enter-up { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes logo-flow { to { transform: translateX(calc(-50% - 21px)); } }
 @keyframes fan-breathe { from { transform: rotateX(-18deg) rotateY(-24deg); } to { transform: rotateX(-12deg) rotateY(-12deg); } }
 

@@ -83,7 +83,7 @@
   position:absolute;
   inset:26px -4% auto;
   height:180px;
-  mask:url(/averon-mark.png) center/100% auto no-repeat;
+  mask:url(/averon-mark-256.webp) center/100% auto no-repeat;
   background:linear-gradient(132deg,#86b6ff08 10%,#91b6ff55 48%,#e5edffb3);
 }
 .card strong { color:inherit; line-height:1.04; letter-spacing:-.045em; font-size:31px }

@@ -1,4 +1,3 @@
-const { google } = require('googleapis');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -21,6 +20,7 @@ function configured() {
 }
 
 function sheets(readOnly = false) {
+  const { google } = require('googleapis');
   if (!configured()) throw new Error('Missing Google Sheets environment variables');
   const auth = new google.auth.GoogleAuth({
     credentials: credentials(),

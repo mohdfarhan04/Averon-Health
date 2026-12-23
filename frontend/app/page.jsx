@@ -1,6 +1,7 @@
 import GuideCard from '../components/GuideCard';
 import BrandSymbols from '../components/BrandSymbols';
 import { Suspense } from 'react';
+import { connection } from 'next/server';
 import Link from 'next/link';
 import { getArticles } from '../data/blog';
 import SiteHeader from '../components/SiteHeader';
@@ -12,13 +13,14 @@ import DemoBooking from '../components/DemoBooking';
 import SiteFooter from '../components/SiteFooter';
 import { HomeServices, HomeWhoWeHelp, HomeFaq } from '../components/HomeSections';
 
-export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Provider Credentialing & Payer Enrollment | Averon Healthcare Solutions',
   alternates: { canonical: '/' },
 };
 
 async function LatestGuides() {
+  // Only live CMS content needs a request. Bundled guides can be prerendered.
+  if (process.env.AVERON_CMS_URL) await connection();
   const guides = await getArticles(3);
   if (!guides?.length) return null;
 
