@@ -3,7 +3,7 @@ import PageShell from '../../components/PageShell';
 import ContactBanner from '../../components/ContactBanner';
 import { specialties } from '../../data/siteContent';
 
-export const metadata = { title: 'Our Specialities | Averon Healthcare Solutions', description: 'Credentialing and provider enrollment across primary care, medical, surgical, behavioral health, allied health and ancillary specialties.' };
+export const metadata = { alternates: { canonical: '/specialities' }, title: 'Our Specialities | Averon Healthcare Solutions', description: 'Credentialing and provider enrollment across primary care, medical, surgical, behavioral health, allied health and ancillary specialties.' };
 
 export default function SpecialitiesPage() {
   return <PageShell eyebrow="Our specialities" title="Specialized support. Across every specialty." description="From individual practitioners to growing groups, our credentialing and enrollment services are built around the way you deliver care.">

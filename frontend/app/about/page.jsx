@@ -5,7 +5,7 @@ import Team from './Team';
 import Inside from './Inside';
 import s from './about.module.css';
 
-export const metadata = {
+export const metadata = { alternates: { canonical: '/about' },
   title: 'About Us | Averon Healthcare Solutions',
   description: 'Meet the team behind Averon Healthcare Solutions and explore our work in credentialing, enrollment and billing.',
 };

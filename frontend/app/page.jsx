@@ -13,6 +13,10 @@ import SiteFooter from '../components/SiteFooter';
 import { HomeServices, HomeWhoWeHelp, HomeFaq } from '../components/HomeSections';
 
 export const dynamic = 'force-dynamic';
+export const metadata = {
+  title: 'Provider Credentialing & Payer Enrollment | Averon Healthcare Solutions',
+  alternates: { canonical: '/' },
+};
 
 async function LatestGuides() {
   const guides = await getArticles(3);

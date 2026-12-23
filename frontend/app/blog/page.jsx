@@ -6,7 +6,7 @@ import { getArticles } from '../../data/blog';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: 'Blog & Insights | Averon Healthcare Solutions', description: 'Explore Averon’s credentialing, provider enrollment, contracting and practice operations services through focused guides.' };
+export const metadata = { alternates: { canonical: '/blog' }, title: 'Blog & Insights | Averon Healthcare Solutions', description: 'Explore Averon’s credentialing, provider enrollment, contracting and practice operations services through focused guides.' };
 
 export default async function BlogPage() {
   const articles = await getArticles();

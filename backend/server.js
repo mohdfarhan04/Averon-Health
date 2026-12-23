@@ -264,7 +264,14 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => console.log('Averon contact service listening on port ' + PORT));
+  if (process.env.RENDER === 'true') {
+    require('./render-server')(app, Number(PORT)).catch(error => {
+      console.error('Website startup failed', error);
+      process.exit(1);
+    });
+  } else {
+    app.listen(PORT, () => console.log('Averon contact service listening on port ' + PORT));
+  }
 }
 
 module.exports = app;

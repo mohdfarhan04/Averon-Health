@@ -8,7 +8,11 @@ import { getArticle } from '../../../data/blog';
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const article = await getArticle(slug);
-  return article ? { title: `${article.title} | Averon Insights`, description: article.excerpt } : { title: 'Guide not found | Averon' };
+  return article ? {
+    title: `${article.title} | Averon Insights`,
+    description: article.excerpt,
+    alternates: { canonical: '/blog/' + encodeURIComponent(article.slug) },
+  } : { title: 'Guide not found | Averon' };
 }
 
 export default async function ArticlePage({ params }) {

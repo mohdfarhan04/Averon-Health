@@ -7,6 +7,7 @@ import MotionSystem from '../components/MotionSystem';
 import GoBack from '../components/GoBack';
 
 export const metadata = {
+  metadataBase: new URL(process.env.SITE_URL || 'https://www.averonhcs.com'),
   title: 'Averon Healthcare Solutions',
   description:
     'Credentialing, payer enrollment and revenue cycle services for healthcare providers across the US.',
