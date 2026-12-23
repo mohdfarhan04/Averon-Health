@@ -9,7 +9,7 @@ const startHero = `
     const video = document.currentScript.parentElement.querySelector('video');
     const network = navigator.connection;
     if (!video || matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        network?.saveData || ['slow-2g', '2g', '3g'].includes(network?.effectiveType)) return;
+        network?.saveData || ['slow-2g', '2g'].includes(network?.effectiveType)) return;
     video.muted = true;
     const reveal = () => {
       if (!video.paused && video.readyState >= 2) video.dataset.playing = 'true';
@@ -48,7 +48,7 @@ export default function HeroVideo() {
     if (!video.paused) watchFrame();
 
     const updatePlayback = () => {
-      const constrained = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+      const constrained = connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType);
       if (visible && !motion.matches && !constrained) {
         // Keep the poster visible if autoplay is blocked.
         video.play().catch(() => {});
