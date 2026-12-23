@@ -10,11 +10,11 @@ export default function HeroVideo() {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const phone = window.matchMedia('(max-width: 620px)');
     const connection = navigator.connection;
-    const constrained = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
     let ready = document.readyState === 'complete';
     let visible = false;
 
     const updatePlayback = () => {
+      const constrained = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
       if (ready && visible && !motion.matches && !constrained) {
         if (!video.hasAttribute('src')) {
           video.src = phone.matches ? '/averon-mobile.mp4' : '/averon-clear.mp4';
@@ -36,6 +36,7 @@ export default function HeroVideo() {
       updatePlayback();
     };
     window.addEventListener('load', onLoad);
+    connection?.addEventListener('change', updatePlayback);
     phone.addEventListener('change', selectVideo);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -46,6 +47,7 @@ export default function HeroVideo() {
     return () => {
       observer.disconnect();
       window.removeEventListener('load', onLoad);
+      connection?.removeEventListener('change', updatePlayback);
       phone.removeEventListener('change', selectVideo);
       motion.removeEventListener('change', updatePlayback);
     };
